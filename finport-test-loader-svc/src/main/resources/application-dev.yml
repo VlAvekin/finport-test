@@ -1,0 +1,47 @@
+api:
+  prefix: api
+  kafka:
+    topic: download-request
+
+spring:
+  mandatory-file-encoding: UTF-8
+  application:
+    name: finport-test-loader-svc
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8090}
+
+  liquibase:
+    enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5433/loader
+    username: finport
+    password: finport
+  jpa:
+    properties:
+      hibernate:
+        enable_lazy_load_no_trans: true
+    generate-ddl: true
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: download-service
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

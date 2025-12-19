@@ -1,0 +1,61 @@
+services:
+
+  db-auth:
+    image: postgres:14.8-alpine3.18
+    restart: unless-stopped
+    container_name: db-auth
+    environment:
+      POSTGRES_DB: "auth"
+      POSTGRES_USER: "finport"
+      POSTGRES_PASSWORD: "finport"
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U finport -d auth" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db-loader:
+    image: postgres:14.8-alpine3.18
+    restart: unless-stopped
+    container_name: db-loader
+    environment:
+      POSTGRES_DB: "loader"
+      POSTGRES_USER: "finport"
+      POSTGRES_PASSWORD: "finport"
+    ports:
+      - '5433:5432'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U finport -d loader" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7.2
+    restart: unless-stopped
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: [ "redis-server", "--appendonly", "yes" ]
+
+  zookeeper:
+    image: wurstmeister/zookeeper
+    container_name: zookeeper
+    restart: unless-stopped
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: wurstmeister/kafka
+    container_name: kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_ADVERTISED_HOST_NAME: 127.0.0.1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_CREATE_TOPICS: "download-request:1:1"

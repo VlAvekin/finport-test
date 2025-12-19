@@ -1,0 +1,19 @@
+server:
+  port: ${CONFIG_PORT:8090}
+
+spring:
+  application:
+    name: finport-test-config
+
+  profiles:
+    active: native
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

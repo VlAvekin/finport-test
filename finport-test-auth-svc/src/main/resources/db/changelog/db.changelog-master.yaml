@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/V1__Initial_db.sql
+  - include:
+      file: db/changelog/changeset/V2__Add_Users.sql
+
+

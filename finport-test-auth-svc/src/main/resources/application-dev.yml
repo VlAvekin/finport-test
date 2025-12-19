@@ -1,0 +1,55 @@
+
+api:
+  prefix: api
+  jwt:
+    access: ${JWT_ACCESS:15m}
+    refresh: ${JWT_REFRESH:7d}
+    secret: ${JWT_SECRET:SUPER_SECRET_KEY_SUPER_SECRET_KEY_SUPER_SECRET_KEY_SUPER_SECRET_KEY_SUPER_SECRET_KEY}
+
+spring:
+  mandatory-file-encoding: UTF-8
+  application:
+    name: finport-test-auth-svc
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8090}
+
+  liquibase:
+    enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth
+    username: finport
+    password: finport
+  jpa:
+    properties:
+      hibernate:
+        enable_lazy_load_no_trans: true
+    generate-ddl: true
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 10
+        min-idle: 1
+
+springdoc:
+  api-docs:
+    version: openapi_3_0
+  model-and-view-allowed: false
+  override-with-generic-response: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

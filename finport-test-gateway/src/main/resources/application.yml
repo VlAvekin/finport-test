@@ -1,0 +1,46 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+
+api:
+  jwt:
+    access: ${JWT_ACCESS:15m}
+    refresh: ${JWT_REFRESH:7d}
+    secret: ${JWT_SECRET:SUPER_SECRET_KEY_SUPER_SECRET_KEY_SUPER_SECRET_KEY_SUPER_SECRET_KEY_SUPER_SECRET_KEY}
+
+spring:
+  mandatory-file-encoding: UTF-8
+  application:
+    name: finport-test-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: finport-test-auth-svc
+              uri: lb://finport-test-auth-svc
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+
+            - id: finport-test-loader-svc
+              uri: lb://finport-test-loader-svc
+              predicates:
+                - Path=/api/download/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${DISCOVERY_URL:http://localhost:8761/eureka/}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
