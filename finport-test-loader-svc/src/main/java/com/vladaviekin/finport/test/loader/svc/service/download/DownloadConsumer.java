@@ -27,14 +27,14 @@ public class DownloadConsumer {
     @KafkaListener(topics = "download-request",groupId = "group_id")
     public void consume(DownloadMessage msg) {
 
-        DownloadEventEntity event = downloadEventRepo.findById(msg.id())
+        DownloadEventEntity event = downloadEventRepo.findByUuid(msg.uuid())
                 .orElse(null);
 
         if(event == null) return;
 
         event.setUpdatedAt(LocalDateTime.now());
         event.setStatus(Status.PROCESSING);
-        event = downloadEventRepo.save(event);
+        downloadEventRepo.save(event);
 
         try {
             event.setUpdatedAt(LocalDateTime.now());
@@ -43,8 +43,9 @@ public class DownloadConsumer {
         } catch (Exception e) {
             event.setUpdatedAt(LocalDateTime.now());
             event.setStatus(Status.FAILED);
-            downloadEventRepo.save(event);
         }
+
+        downloadEventRepo.save(event);
     }
 
 }

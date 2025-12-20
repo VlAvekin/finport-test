@@ -3,12 +3,14 @@ package com.vladaviekin.finport.test.loader.svc.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonView;
+import com.vladaviekin.finport.test.loader.svc.dto.download.event.DownloadEventJsonViews;
 import com.vladaviekin.finport.test.loader.svc.dto.download.result.DownloadResultJsonViews;
 import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * @author Vlad Aviekin
@@ -23,6 +25,7 @@ public class DownloadResultEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+    @JsonView(DownloadResultJsonViews.Short.class)
     private Long id;
 
     @OneToOne

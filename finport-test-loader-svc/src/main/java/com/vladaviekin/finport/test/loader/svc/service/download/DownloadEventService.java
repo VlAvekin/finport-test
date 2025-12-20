@@ -2,7 +2,9 @@ package com.vladaviekin.finport.test.loader.svc.service.download;
 
 
 import com.vladaviekin.finport.test.loader.svc.advice.ErrorDTOException;
+import com.vladaviekin.finport.test.loader.svc.dto.download.DownloadMessage;
 import com.vladaviekin.finport.test.loader.svc.dto.download.RequestDownload;
+import com.vladaviekin.finport.test.loader.svc.dto.download.ResponseDownloadId;
 import com.vladaviekin.finport.test.loader.svc.dto.download.Status;
 import com.vladaviekin.finport.test.loader.svc.entity.DownloadEventEntity;
 import com.vladaviekin.finport.test.loader.svc.entity.SourceEntity;
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * @author Vlad Aviekin
@@ -29,27 +32,45 @@ public class DownloadEventService {
     private final DownloadEventRepo downloadEventRepo;
     private final DownloadProducer producer;
 
-    public DownloadEventEntity getDownloadEvent(Long id) throws ErrorDTOException {
-        return downloadEventRepo.findById(id)
+    public DownloadEventEntity getDownloadEvent(
+            UUID uuid,
+            String username)
+            throws ErrorDTOException {
+        final DownloadEventEntity downloadEventEntity = downloadEventRepo.findByUuid(uuid)
                 .orElseThrow(() ->
                         new ErrorDTOException(messageLocaleLanguage.massage("error.download.event.not.found"))
                 );
+
+        if (!downloadEventEntity.getUsername().equals(username)) {
+            throw new ErrorDTOException(messageLocaleLanguage.massage("error.download.event.user.not.correct"));
+        }
+
+        return downloadEventEntity;
     }
 
-    public DownloadEventEntity download(@Valid RequestDownload requestDownload) throws ErrorDTOException {
+    public ResponseDownloadId download(
+            RequestDownload requestDownload,
+            String username)
+            throws ErrorDTOException {
 
-        final SourceEntity sourceEntity = sourceService.geByName(requestDownload.getSource());
+        final UUID uuid = UUID.randomUUID();
+
+        final SourceEntity sourceEntity = sourceService.getByName(requestDownload.getSource());
 
         final DownloadEventEntity event = new DownloadEventEntity();
+        event.setUuid(uuid);
+        event.setUsername(username);
         event.setSource(sourceEntity);
         event.setStatus(Status.NEW);
         event.setCreatedAt(LocalDateTime.now());
 
-        final DownloadEventEntity save = downloadEventRepo.save(event);
+        downloadEventRepo.save(event);
 
-        producer.send(save.getId());
+        producer.send(new DownloadMessage(uuid));
 
-        return save;
+        return ResponseDownloadId.builder()
+                .id(uuid)
+                .build();
     }
 
 }

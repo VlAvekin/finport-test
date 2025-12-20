@@ -7,14 +7,13 @@ import com.vladaviekin.finport.test.loader.svc.entity.DownloadEventEntity;
 import com.vladaviekin.finport.test.loader.svc.entity.DownloadResultEntity;
 import com.vladaviekin.finport.test.loader.svc.entity.UserSourceEntity;
 import com.vladaviekin.finport.test.loader.svc.repo.DownloadResultRepo;
-import com.vladaviekin.finport.test.loader.svc.repo.SourceRepo;
 import com.vladaviekin.finport.test.loader.svc.repo.UserSourceRepo;
+import com.vladaviekin.finport.test.loader.svc.service.source.UserSourceService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,7 +29,7 @@ public class ExternalLoaderService {
 
     private final WebClient webClient;
     private final DownloadResultRepo downloadResultRepo;
-    private final UserSourceRepo userSourceRepo;
+    private final UserSourceService userSourceService;
     private final ObjectMapper objectMapper;
 
     @Transactional
@@ -50,11 +49,10 @@ public class ExternalLoaderService {
         result.setCreatedAt(LocalDateTime.now());
 
         List<UserSourceEntity> userSource = objectMapper
-                .readValue(response, new TypeReference<List<UserSourceEntity>>() {});
+                .readValue(response, new TypeReference<List<UserSourceEntity>>() {
+                });
 
-        userSource = userSourceRepo.saveAll(userSource);
-
-        result.setUserSource(userSource);
+        userSource = userSourceService.saveAll(userSource);
 
         downloadResultRepo.save(result);
     }

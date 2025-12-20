@@ -36,23 +36,36 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
+
         final String authHeader = request.getHeader("Authorization");
 
-        String username = null;
-        String token = null;
-        boolean validate = false;
-
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = Util.tokenRemoveBearer(authHeader);
-            try {
-                validate = jwtUtil.validateToken(token);
-                username = jwtUtil.extractUsername(token);
 
-                final Claims claimsFromToken = jwtUtil.getClaimsFromToken(token);
-                validate = validSession(claimsFromToken);
+            final String token = Util.tokenRemoveBearer(authHeader);
+
+            try {
+                jwtUtil.validateToken(token);
+
+                final Claims claims = jwtUtil.getClaimsFromToken(token);
+
+                if (!validSession(claims)) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
+
+                final String username = jwtUtil.extractUsername(token);
+
+                final CustomHeaderRequestWrapper wrapped =
+                        new CustomHeaderRequestWrapper(request);
+
+                wrapped.addHeader("X-Username", username);
+
+                filterChain.doFilter(wrapped, response);
+                return;
 
             } catch (ExpiredJwtException e) {
-                log.debug(e.getMessage());
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
             }
         }
 

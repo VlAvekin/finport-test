@@ -1,6 +1,7 @@
 package com.vladaviekin.finport.test.loader.svc.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonView;
 import com.vladaviekin.finport.test.loader.svc.dto.source.SourceJsonViews;
 import jakarta.persistence.*;

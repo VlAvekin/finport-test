@@ -17,9 +17,8 @@ public class DownloadProducer {
 
     private final KafkaTemplate<String, DownloadMessage> kafka;
 
-    public void send(Long id) {
-        kafka.send("download-request",
-                new DownloadMessage(id));
+    public void send(DownloadMessage downloadMessage) {
+        kafka.send("download-request", downloadMessage);
     }
 
 }

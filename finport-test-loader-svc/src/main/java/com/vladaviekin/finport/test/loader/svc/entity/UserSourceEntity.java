@@ -3,7 +3,10 @@ package com.vladaviekin.finport.test.loader.svc.entity;
 
 import com.fasterxml.jackson.annotation.JsonView;
 import com.vladaviekin.finport.test.loader.svc.dto.user.UserSourceJsonViews;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Data;
 
 /**
@@ -45,4 +48,8 @@ public class UserSourceEntity {
     @JsonView(UserSourceJsonViews.Short.class)
     private String occupation;
 
+//    @JsonIgnore
+//    @ManyToOne(fetch = FetchType.EAGER)
+//    @JoinColumn(name = "download_result_id")
+//    private DownloadResultEntity downloadResultEntity;
 }

@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * @author Vlad Aviekin
@@ -26,9 +27,13 @@ public class DownloadEventEntity {
     @JsonView(DownloadEventJsonViews.Short.class)
     private Long id;
 
-//    @Column(name = "initiated_by", nullable = false)
-//    @JsonView(DownloadEventJsonViews.Short.class)
-//    private String user;
+    @Column(name = "uuid")
+    @JsonView(DownloadEventJsonViews.Short.class)
+    private UUID uuid;
+
+    @Column(name = "username", nullable = false, length = 100)
+    @JsonView(DownloadEventJsonViews.Short.class)
+    private String username;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -45,7 +50,7 @@ public class DownloadEventEntity {
     @JsonView(DownloadEventJsonViews.Short.class)
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "source_id")
     @JsonView(DownloadEventJsonViews.Short.class)
     private SourceEntity source;

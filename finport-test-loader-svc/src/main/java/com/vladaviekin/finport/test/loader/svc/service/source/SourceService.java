@@ -6,6 +6,7 @@ import com.vladaviekin.finport.test.loader.svc.entity.SourceEntity;
 import com.vladaviekin.finport.test.loader.svc.repo.SourceRepo;
 import com.vladaviekin.finport.test.loader.svc.service.local.MessageLocaleLanguage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,7 +21,8 @@ public class SourceService {
     private final MessageLocaleLanguage messageLocaleLanguage;
     private final SourceRepo sourceRepo;
 
-    public SourceEntity geByName(String name) throws ErrorDTOException {
+    @EntityGraph(attributePaths = {"downloadEventEntities"})
+    public SourceEntity getByName(String name) throws ErrorDTOException {
         return sourceRepo.findByName(name)
                 .orElseThrow(() ->
                         new ErrorDTOException(messageLocaleLanguage
